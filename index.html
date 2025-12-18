@@ -1,0 +1,2535 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Valoris Capital — Dashboard Pro</title>
+
+  <!-- Config Tailwind : dark mode via .dark sur <html> -->
+  <script>
+    tailwind = {
+      config: {
+        darkMode: 'class'
+      }
+    }
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; }
+    [data-lucide] { width: 1.25rem; height: 1.25rem; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    @media print {
+      body { background: white; color: black; }
+      .no-print { display: none !important; }
+      .bg-white { background: white !important; }
+      .border { border-color: #e5e7eb !important; }
+      .text-zinc-900 { color: #111 !important; }
+      .text-zinc-600 { color: #666 !important; }
+      .text-emerald-600 { color: #059669 !important; }
+      .text-rose-600 { color: #dc2626 !important; }
+    }
+    /* Zone rapport client (cachée, utilisée pour le PDF) */
+    #client-report {
+      display: none;
+      max-width: 794px;
+      margin: 0 auto;
+      background: #ffffff;
+      color: #000000;
+      padding: 24px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body class="bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 min-h-screen">
+  <div class="flex">
+    <!-- SIDEBAR -->
+    <aside class="hidden md:block w-64 p-4 border-r border-zinc-200 dark:border-zinc-800 sticky top-0 h-screen">
+      <div class="mb-6">
+        <div class="flex items-center gap-2">
+          <!-- Tu peux remplacer ce bloc par ton vrai logo Valoris -->
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-zinc-900 to-zinc-700"></div>
+          <div>
+            <div class="font-bold text-sm">Valoris Capital</div>
+            <div class="text-xs text-zinc-500">Dashboard Pro</div>
+          </div>
+        </div>
+        <!-- Sélecteur de client -->
+        <div class="mt-4 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] uppercase tracking-wide text-zinc-500">Client actif</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="client-select"
+        ondblclick="openClientSheet()"
+        class="flex-1 px-2 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-xs">
+</select>
+
+            <button id="add-client-btn" class="px-2 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 text-[11px] flex items-center gap-1">
+              <i data-lucide="user-plus" class="w-3 h-3"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="space-y-1">
+        <button data-tab="dashboard" class="tab-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 font-medium text-left">
+          <i data-lucide="layout-grid"></i> Dashboard
+        </button>
+        <button data-tab="positions" class="tab-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-left">
+          <i data-lucide="folder-open"></i> Positions
+        </button>
+        <button data-tab="trades" class="tab-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-left">
+          <i data-lucide="bar-chart-3"></i> Trades
+        </button>
+<button data-tab="staking" class="tab-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-left">
+  <i data-lucide="coins"></i> Staking
+</button>
+	<button data-tab="macro" class="tab-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-left">
+  <i data-lucide="globe"></i> Macro & Marché
+</button>
+        <button data-tab="retraits" class="tab-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-left">
+          <i data-lucide="piggy-bank"></i> Retraits
+        </button>
+        <button data-tab="rapports" class="tab-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-left">
+          <i data-lucide="file-text"></i> Rapports
+        </button>
+        <button data-tab="fiscalite" class="tab-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-left">
+          <i data-lucide="calculator"></i> Fiscalité
+        </button>
+        <button data-tab="conformite" class="tab-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-left">
+          <i data-lucide="shield-check"></i> Conformité
+        </button>
+      </nav>
+
+      <div class="mt-auto pt-4">
+        <button data-tab="settings" class="tab-btn w-full flex items-center gap-3 px-4 py-2.5 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-left">
+          <i data-lucide="settings"></i> Paramètres
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 p-8 max-w-7xl mx-auto">
+      <div class="flex justify-between items-center mb-6 no-print">
+        <div class="flex items-center gap-3">
+          <i data-lucide="network" class="w-6 h-6"></i>
+          <div>
+            <h1 class="text-2xl font-bold">Aperçu</h1>
+            <p id="last-updated" class="text-sm text-zinc-500">Chargement...</p>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button id="theme-toggle" class="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700">
+            <i data-lucide="moon"></i>
+          </button>
+          <button id="refresh-btn" class="px-4 py-2.5 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 flex items-center gap-2">
+            <i data-lucide="refresh-cw"></i> Actualiser
+          </button>
+          <button id="export-pdf" class="px-4 py-2.5 text-sm rounded-xl bg-zinc-900 text-white">
+            Export PDF (dashboard)
+          </button>
+        </div>
+      </div>
+
+      <!-- BANNER -->
+      <div id="banner" class="mb-6 p-3 rounded-xl border border-amber-200 bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-300 flex items-center gap-2 text-sm">
+        <i data-lucide="zap"></i> Mode simulation activé (prix mock)
+      </div>
+
+      <!-- DASHBOARD -->
+      <div id="dashboard" class="tab-content active">
+        <div id="stats-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 mb-8"></div>
+<!-- COURBE PERFORMANCE CLIENT -->
+<div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 mb-6">
+  <div class="flex justify-between items-center mb-4">
+    <h3 class="text-lg font-semibold">Performance du capital</h3>
+    <span class="text-xs text-zinc-500">Client actif</span>
+  </div>
+
+  <svg id="dashboard-chart"
+       viewBox="0 0 600 200"
+       class="w-full h-40 bg-zinc-50 dark:bg-zinc-800 rounded-xl border">
+  </svg>
+</div>
+
+        <div class="grid gap-6 xl:grid-cols-2">
+          <div id="positions-card" class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6"></div>
+          <div id="trades-card" class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6"></div>
+        </div>
+      </div>
+
+      <!-- POSITIONS -->
+      <div id="positions" class="tab-content">
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6">
+          <div class="flex justify-between items-center mb-5">
+            <h3 class="text-lg font-semibold">Positions ouvertes</h3>
+            <button id="add-position-btn" class="flex items-center gap-2 px-4 py-2.5 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700">
+              <i data-lucide="plus"></i> Ajouter
+            </button>
+          </div>
+          <div id="positions-table" class="overflow-x-auto"></div>
+        </div>
+      </div>
+
+      <!-- TRADES -->
+      <div id="trades" class="tab-content">
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6">
+          <div class="flex justify-between items-center mb-5">
+            <h3 class="text-lg font-semibold">Historique des trades</h3>
+            <button id="add-trade-btn" class="flex items-center gap-2 px-4 py-2.5 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700">
+              <i data-lucide="plus"></i> Ajouter
+            </button>
+          </div>
+          <div id="trades-table" class="overflow-x-auto"></div>
+        </div>
+      </div>
+
+<div id="staking" class="tab-content hidden">
+
+  <!-- Titre -->
+  <h2 class="text-xl font-semibold mb-6">📊 Suivi du Staking</h2>
+
+  <!-- Résumé -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+    <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 shadow">
+      <p class="text-sm text-gray-500">Total staké</p>
+      <p id="stakingTotal" class="text-2xl font-bold">0 €</p>
+    </div>
+
+    <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 shadow">
+      <p class="text-sm text-gray-500">Gain annuel estimé</p>
+      <p id="stakingAnnual" class="text-2xl font-bold text-green-500">0 €</p>
+    </div>
+
+    <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 shadow">
+      <p class="text-sm text-gray-500">Gain mensuel</p>
+      <p id="stakingMonthly" class="text-2xl font-bold text-green-400">0 €</p>
+    </div>
+
+    <div class="bg-white dark:bg-zinc-900 rounded-2xl p-4 shadow">
+      <p class="text-sm text-gray-500">Stakings actifs</p>
+      <p id="stakingActive" class="text-2xl font-bold">0</p>
+    </div>
+  </div>
+
+<div class="flex justify-end mb-4">
+  <button
+    onclick="openStakingModal()"
+    class="bg-black dark:bg-white text-white dark:text-black px-4 py-2 rounded-xl flex items-center gap-2">
+    <i data-lucide="plus"></i>
+    Ajouter un staking
+  </button>
+</div>
+
+  <!-- Tableau -->
+  <div class="bg-white dark:bg-zinc-900 rounded-2xl shadow overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-zinc-100 dark:bg-zinc-800 text-gray-500">
+        <tr>
+          <th class="px-4 py-3 text-left">Token</th>
+          <th class="px-4 py-3 text-left">Plateforme</th>
+          <th class="px-4 py-3 text-right">Montant (€)</th>
+          <th class="px-4 py-3 text-right">APY</th>
+          <th class="px-4 py-3 text-right">Gain annuel</th>
+          <th class="px-4 py-3 text-left">Durée</th>
+          <th class="px-4 py-3 text-left">Statut</th>
+        </tr>
+      </thead>
+      <tbody id="stakingTable" class="divide-y divide-zinc-200 dark:divide-zinc-800">
+        <!-- Rempli en JS -->
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+	<!-- MACRO & MARCHE -->
+<div id="macro" class="tab-content">
+  <div class="grid gap-6 md:grid-cols-2">
+
+    <!-- KPI MACRO -->
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6">
+      <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+        <i data-lucide="activity"></i> Indicateurs macro
+      </h3>
+
+      <div class="grid grid-cols-2 gap-4 text-sm">
+        <input id="macro-dxy" placeholder="DXY" class="px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent">
+        <input id="macro-us10y" placeholder="US 10Y %" class="px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent">
+        <input id="macro-spx" placeholder="S&P 500" class="px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent">
+        <input id="macro-vix" placeholder="VIX" class="px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent">
+      </div>
+
+      <div class="flex gap-3 mt-4">
+        <button id="macro-save" class="px-4 py-2 rounded-xl bg-zinc-900 text-white">Sauvegarder</button>
+        <button id="macro-reset" class="px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700">Reset</button>
+      </div>
+
+      <p id="macro-status" class="text-xs text-zinc-500 mt-2"></p>
+    </div>
+
+    <!-- NOTES MACRO -->
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6">
+      <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+        <i data-lucide="file-text"></i> Notes macro
+      </h3>
+
+      <textarea id="macro-notes" rows="10"
+        class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent text-sm"
+        placeholder="FOMC, CPI, taux, risk-on / risk-off…"></textarea>
+
+      <div class="flex gap-3 mt-4">
+        <button id="macro-save-notes" class="px-4 py-2 rounded-xl bg-zinc-900 text-white">Enregistrer</button>
+        <button id="macro-clear-notes" class="px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700">Effacer</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+      <!-- RETRAITS -->
+      <div id="retraits" class="tab-content">
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6">
+          <div class="flex justify-between items-center mb-5">
+            <h3 class="text-lg font-semibold">Retraits</h3>
+            <button id="add-retrait-btn" class="flex items-center gap-2 px-4 py-2.5 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700">
+              <i data-lucide="plus"></i> Ajouter
+            </button>
+          </div>
+          <div id="retraits-table" class="overflow-x-auto"></div>
+        </div>
+      </div>
+
+      <!-- RAPPORTS -->
+      <div id="rapports" class="tab-content">
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-4">
+          <h3 class="text-lg font-semibold mb-2 flex items-center gap-2">
+            <i data-lucide="file-text" class="w-5 h-5"></i> Rapports & exports
+          </h3>
+          <p class="text-sm text-zinc-500">
+            Génère un rapport PDF propre, prêt à être envoyé au client (profil, synthèse de performance,
+            positions, trades, profil de risque).
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <button id="export-client-report" class="px-4 py-2.5 text-sm rounded-xl bg-zinc-900 text-white flex items-center gap-2">
+              <i data-lucide="file-output" class="w-4 h-4"></i> Rapport client PDF
+            </button>
+            <button id="email-client-report" class="px-4 py-2.5 text-sm rounded-xl border border-zinc-300 dark:border-zinc-700 flex items-center gap-2">
+              <i data-lucide="send" class="w-4 h-4"></i> Préparer l'email au client
+            </button>
+          </div>
+          <p class="text-xs text-zinc-500">
+            L’adresse email utilisée est celle renseignée dans <strong>Paramètres &gt; Profil client</strong>.
+            Pense à joindre le PDF généré en pièce jointe dans ton logiciel de messagerie.
+          </p>
+        </div>
+      </div>
+
+      <!-- FISCALITÉ -->
+      <div id="fiscalite" class="tab-content">
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6">
+          <h3 class="text-lg font-semibold mb-4">Calculatrice Fiscale (France)</h3>
+          <div class="grid gap-6 md:grid-cols-2">
+            <div>
+              <label class="block text-sm font-medium mb-2">Plus-values réalisées (trades)</label>
+              <input type="number" id="plus-values" placeholder="ex: 13462" class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent">
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-2">Moins-values réalisées</label>
+              <input type="number" id="moins-values" placeholder="ex: 0" class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent">
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-2">Revenus annuels (salaire, etc.)</label>
+              <input type="number" id="revenus" placeholder="ex: 45000" class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent">
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-2">Abattement 30% (crypto &lt; 1 an)</label>
+              <input type="checkbox" id="abattement" class="mr-2"> Oui
+            </div>
+            <div class="md:col-span-2">
+              <span class="block text-sm font-medium mb-2">Régime fiscal</span>
+              <div class="flex flex-wrap items-center gap-4">
+                <label class="inline-flex items-center gap-2 text-sm">
+                  <input type="radio" name="regime-fiscal" value="bareme" class="accent-zinc-900" checked>
+                  <span>Barème progressif + prélèvements sociaux</span>
+                </label>
+                <label class="inline-flex items-center gap-2 text-sm">
+                  <input type="radio" name="regime-fiscal" value="pfu" class="accent-zinc-900">
+                  <span>PFU 30% (12,8% IR + 17,2% PS)</span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <button id="calc-fiscal" class="mt-4 px-6 py-2.5 bg-zinc-900 text-white rounded-xl">Calculer</button>
+          <div id="fiscal-result" class="mt-6 p-4 bg-zinc-50 dark:bg-zinc-800 rounded-xl"></div>
+        </div>
+      </div>
+
+      <!-- CONFORMITÉ -->
+      <div id="conformite" class="tab-content">
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-6">
+          <h3 class="text-lg font-semibold mb-2 flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-5 h-5"></i> Conformité & Profil de risque
+          </h3>
+
+          <div class="grid gap-4 md:grid-cols-2">
+            <div class="bg-zinc-50 dark:bg-zinc-900/50 rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 text-sm space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs uppercase tracking-wide text-zinc-500">Client</span>
+                <span class="text-xs px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">Profil issu des Paramètres</span>
+              </div>
+              <div><span class="text-zinc-500">Nom :</span> <span class="font-medium" id="cf-client-name">-</span></div>
+              <div><span class="text-zinc-500">Email :</span> <span class="font-medium" id="cf-client-email">-</span></div>
+              <div><span class="text-zinc-500">Horizon :</span> <span class="font-medium" id="cf-client-horizon">-</span></div>
+              <div><span class="text-zinc-500">Profil de risque :</span>
+                <span id="cf-client-risk" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs border border-zinc-300 dark:border-zinc-700">-</span>
+              </div>
+              <div>
+                <span class="text-zinc-500">Objectif :</span>
+                <p id="cf-client-goal" class="mt-1 text-xs text-zinc-600 dark:text-zinc-400 line-clamp-3">-</p>
+              </div>
+            </div>
+
+            <div class="bg-zinc-50 dark:bg-zinc-900/50 rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 text-sm space-y-2">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs uppercase tracking-wide text-zinc-500">Résultat profil de risque</span>
+                <span id="risk-score-badge" class="text-xs px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">Score : -</span>
+              </div>
+              <div class="text-sm">
+                <strong>Profil calculé :</strong>
+                <span id="risk-level" class="ml-1 font-semibold">-</span>
+              </div>
+              <p id="risk-comment" class="text-xs text-zinc-500 mt-1">
+                Renseignez le questionnaire ci-dessous puis cliquez sur "Calculer le profil".
+              </p>
+            </div>
+          </div>
+
+          <div class="border-t border-zinc-200 dark:border-zinc-800 pt-4">
+            <h4 class="text-sm font-semibold mb-3 flex items-center gap-2">
+              <i data-lucide="file-search" class="w-4 h-4"></i> Questionnaire profil de risque (simplifié)
+            </h4>
+            <div class="grid gap-4 md:grid-cols-2 text-sm">
+              <div>
+                <label class="block text-xs font-medium mb-1 uppercase tracking-wide text-zinc-500">
+                  Connaissance des marchés financiers
+                </label>
+                <select id="risk-knowledge" class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent">
+                  <option value="">Sélectionner</option>
+                  <option value="faible">Faible (découverte)</option>
+                  <option value="moyenne">Moyenne (quelques années, OPCVM / ETF)</option>
+                  <option value="elevee">Élevée (dérivés, crypto, levier)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1 uppercase tracking-wide text-zinc-500">
+                  Expérience d’investissement
+                </label>
+                <select id="risk-experience" class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent">
+                  <option value="">Sélectionner</option>
+                  <option value="moins1">&lt; 1 an</option>
+                  <option value="1a3">1 à 3 ans</option>
+                  <option value="plus3">&gt; 3 ans</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1 uppercase tracking-wide text-zinc-500">
+                  Capacité de perte
+                </label>
+                <select id="risk-capacity" class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent">
+                  <option value="">Sélectionner</option>
+                  <option value="faible">Faible (&lt; 10% du patrimoine)</option>
+                  <option value="moyenne">Moyenne (10–25% du patrimoine)</option>
+                  <option value="elevee">Élevée (&gt; 25% du patrimoine)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1 uppercase tracking-wide text-zinc-500">
+                  Objectif principal
+                </label>
+                <select id="risk-objective" class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent">
+                  <option value="">Sélectionner</option>
+                  <option value="capital">Préserver le capital</option>
+                  <option value="equilibre">Croissance équilibrée</option>
+                  <option value="performance">Performance maximale</option>
+                </select>
+              </div>
+            </div>
+            <div class="mt-4 flex flex-wrap items-center gap-3">
+              <button id="risk-calc-btn" class="px-4 py-2 rounded-xl bg-zinc-900 text-white text-sm flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> Calculer le profil
+              </button>
+              <span class="text-xs text-zinc-500">
+                Le profil calculé est synchronisé avec le <strong>profil de risque client</strong> dans Paramètres.
+              </span>
+            </div>
+            <div id="risk-result" class="mt-4 text-xs text-zinc-500"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PARAMÈTRES -->
+      <div id="settings" class="tab-content">
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 space-y-6">
+          <h3 class="text-lg font-semibold mb-2">Paramètres</h3>
+
+          <!-- Profil client -->
+          <div>
+            <h4 class="text-sm font-semibold mb-2 flex items-center gap-2">
+              <i data-lucide="user-circle-2" class="w-4 h-4"></i> Profil client
+            </h4>
+            <div class="grid gap-4 md:grid-cols-2 text-sm">
+              <div>
+                <label class="block text-xs font-medium mb-1 uppercase tracking-wide text-zinc-500">Nom du client</label>
+                <input id="client-name" type="text" placeholder="ex: Dupont Arthur" class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent">
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1 uppercase tracking-wide text-zinc-500">Email</label>
+                <input id="client-email" type="email" placeholder="ex: client@mail.com" class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent">
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1 uppercase tracking-wide text-zinc-500">Horizon d’investissement</label>
+                <select id="client-horizon" class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent">
+                  <option value="">Sélectionner</option>
+                  <option value="court">Court terme (&lt; 3 ans)</option>
+                  <option value="moyen">Moyen terme (3–8 ans)</option>
+                  <option value="long">Long terme (&gt; 8 ans)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1 uppercase tracking-wide text-zinc-500">Profil de risque</label>
+                <select id="client-risk" class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent">
+                  <option value="">Sélectionner</option>
+                  <option value="prudent">Prudent</option>
+                  <option value="equilibre">Équilibré</option>
+                  <option value="dynamique">Dynamique</option>
+                  <option value="agressif">Agressif (crypto / leverage)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium mb-1 uppercase tracking-wide text-zinc-500">Capital de base (USD)</label>
+                <input id="client-base-capital" type="number" placeholder="ex: 36000" class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent">
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-medium mb-1 uppercase tracking-wide text-zinc-500">Objectif principal</label>
+                <textarea id="client-goal" rows="2" placeholder="ex: Générer 10 000 € / mois en revenus de trading, préparer achat RP dans 3 ans..." class="w-full px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent"></textarea>
+              </div>
+            </div>
+            <p class="text-xs text-zinc-500 mt-2">
+              Le capital de base est utilisé pour le calcul de la performance et l’affichage dans le Dashboard pour ce client.
+            </p>
+          </div>
+
+          <hr class="border-zinc-200 dark:border-zinc-800">
+
+          <!-- Général -->
+          <div>
+            <h4 class="text-sm font-semibold mb-2 flex items-center gap-2">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Général
+            </h4>
+            <div class="space-y-3 text-sm">
+              <label class="flex items-center justify-between gap-2">
+                <span>Mode sombre (dark mode)</span>
+                <input type="checkbox" id="settings-theme-dark" class="w-4 h-4 accent-zinc-900">
+              </label>
+
+              <div class="flex items-center justify-between gap-2">
+                <span>Rafraîchissement des prix</span>
+                <select id="settings-refresh-interval" class="px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-transparent text-xs">
+                  <option value="5000">Toutes les 5 s</option>
+                  <option value="10000">Toutes les 10 s</option>
+                  <option value="30000">Toutes les 30 s</option>
+                  <option value="60000">Toutes les 60 s</option>
+                </select>
+              </div>
+
+              <label class="flex items-center justify-between gap-2">
+                <span>Simuler les prix (mode mock)</span>
+                <input type="checkbox" id="settings-simulate" class="w-4 h-4 accent-zinc-900">
+              </label>
+            </div>
+          </div>
+
+          <hr class="border-zinc-200 dark:border-zinc-800">
+
+          <!-- Fiscalité préréglages -->
+          <div>
+            <h4 class="text-sm font-semibold mb-2 flex items-center gap-2">
+              <i data-lucide="file-search" class="w-4 h-4"></i> Fiscalité (préréglages)</h4>
+            <div class="space-y-3 text-sm">
+              <div>
+                <span class="block mb-1 text-xs uppercase tracking-wide text-zinc-500">Régime par défaut</span>
+                <div class="flex flex-wrap items-center gap-4">
+                  <label class="inline-flex items-center gap-2">
+                    <input type="radio" name="settings-regime-default" id="settings-regime-bareme" value="bareme" class="accent-zinc-900">
+                    <span>Barème + PS</span>
+                  </label>
+                  <label class="inline-flex items-center gap-2">
+                    <input type="radio" name="settings-regime-default" id="settings-regime-pfu" value="pfu" class="accent-zinc-900">
+                    <span>PFU 30%</span>
+                  </label>
+                </div>
+              </div>
+              <label class="flex items-center justify-between gap-2">
+                <span>Abattement 30% coché par défaut</span>
+                <input type="checkbox" id="settings-default-abatt" class="w-4 h-4 accent-zinc-900">
+              </label>
+              <p class="text-xs text-zinc-500">
+                Ces préréglages impactent uniquement les valeurs par défaut de l’onglet Fiscalité.
+              </p>
+            </div>
+          </div>
+
+          <hr class="border-zinc-200 dark:border-zinc-800">
+
+          <!-- Données -->
+          <div>
+            <h4 class="text-sm font-semibold mb-2 flex items-center gap-2">
+              <i data-lucide="database" class="w-4 h-4"></i> Données
+            </h4>
+            <div class="flex flex-wrap gap-3 text-sm">
+              <button id="btn-export-data" class="px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i> Exporter les données (JSON)
+              </button>
+              <button id="btn-reset-data" class="px-4 py-2 rounded-xl border border-rose-300 text-rose-700 dark:border-rose-800 dark:text-rose-300 flex items-center gap-2">
+                <i data-lucide="trash-2" class="w-4 h-4"></i> Réinitialiser le dashboard
+              </button>
+            </div>
+            <p class="text-xs text-zinc-500 mt-2">
+              L’export inclut positions, trades, retraits, profil client, profil de risque et paramètres <strong>pour le client actif</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ZONE RAPPORT CLIENT (PDF) -->
+  <div id="client-report"></div>
+
+  <!-- MODAL -->
+  <div id="modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+    <div class="bg-white dark:bg-zinc-900 rounded-2xl p-6 w-full max-w-md shadow-xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 id="modal-title" class="text-lg font-semibold">Ajouter</h3>
+        <button id="close-modal" class="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="modal-form" class="space-y-4">
+        <div id="sym-field">
+          <label class="block text-sm font-medium mb-1">Symbole</label>
+          <input type="text" id="sym" placeholder="ex: ONDO" class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent" required>
+        </div>
+        <div id="amount-field">
+          <label class="block text-sm font-medium mb-1">Montant USD</label>
+          <input type="number" id="amount" placeholder="ex: 33000" class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent" required>
+        </div>
+        <div id="price-field">
+          <label class="block text-sm font-medium mb-1">Prix d'entrée</label>
+          <input type="number" step="0.0001" id="price" placeholder="ex: 1.01" class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent" required>
+        </div>
+        <div id="exit-price-field" class="hidden">
+          <label class="block text-sm font-medium mb-1">Prix de sortie</label>
+          <input type="number" step="0.0001" id="exit-price" placeholder="ex: 1.25" class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent">
+        </div>
+        <div id="date-field" class="hidden">
+          <label class="block text-sm font-medium mb-1">Date</label>
+          <input type="date" id="date" class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent">
+        </div>
+        <div id="note-field" class="hidden">
+          <label class="block text-sm font-medium mb-1">Note</label>
+          <input type="text" id="note" placeholder="ex: Retrait personnel" class="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-transparent">
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-zinc-900 text-white font-medium">Ajouter</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOASTS NOTIFICATIONS -->
+  <div id="toast-container"
+       class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // === THEME INIT ===
+    (function initThemeFromStorage() {
+      const storedTheme = localStorage.getItem('theme');
+      if (storedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else if (storedTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+        localStorage.setItem('theme', 'dark');
+      }
+    })();
+
+    // === LOGOS CRYPTO ===
+    const tokenLogos = {
+      'BTC': 'https://assets.coingecko.com/coins/images/1/large/bitcoin.png',
+      'ETH': 'https://assets.coingecko.com/coins/images/279/large/ethereum.png',
+      'SOL': 'https://assets.coingecko.com/coins/images/4128/large/solana.png',
+      'ONDO': 'https://assets.coingecko.com/coins/images/33238/large/ondo.png?1707294522',
+      'JUP': 'https://assets.coingecko.com/coins/images/35386/large/jup.png?1709101510',
+      'FET': 'https://assets.coingecko.com/coins/images/5681/large/Fetch.jpg?1572098136',
+      'GRT': 'https://assets.coingecko.com/coins/images/13397/large/Graph_Token.png?1608145566',
+      'ASTER': 'assets/logos/aster.png' // ton logo local
+    };
+
+    const renderTokenIcon = (sym, size = 'sm') => {
+      const s = (sym || '').toUpperCase();
+      const logo = tokenLogos[s];
+      const sizeClass = size === 'lg' ? 'w-7 h-7' : 'w-6 h-6';
+
+      if (logo) {
+        return `
+          <img src="${logo}" alt="${s}"
+               class="${sizeClass} rounded-full object-contain border border-zinc-200 dark:border-zinc-700 bg-white">
+        `;
+      }
+      return `
+        <div class="${sizeClass} rounded-full bg-gradient-to-br from-zinc-700 to-zinc-900
+                    flex items-center justify-center text-[10px] font-bold text-white">
+          ${s.slice(0,3)}
+        </div>
+      `;
+    };
+
+    // === MULTI-CLIENT METADATA ===
+    let clientsMeta = JSON.parse(localStorage.getItem('clientsMeta')) || [
+      { id: 'client_1', name: 'Client 1' }
+    ];
+    let currentClientId = localStorage.getItem('currentClientId') || clientsMeta[0].id;
+
+    const storageKey = (base) => `${base}_${currentClientId}`;
+
+    // === DATA (par client) ===
+    let positions = [];
+    let trades = [];
+    let retraits = [];
+    let clientProfile = {
+      name: "",
+      email: "",
+      horizon: "",
+      risk: "",
+      goal: "",
+      baseCapital: 36000
+    };
+    let riskProfile = {
+      knowledge: "",
+      experience: "",
+      capacity: "",
+      objective: "",
+      score: 0,
+      level: "",
+      comment: ""
+    };
+
+    // === SETTINGS GLOBALES ===
+    let refreshIntervalMs = parseInt(localStorage.getItem('refreshIntervalMs')) || 10000;
+    let simulatePrices = JSON.parse(localStorage.getItem('simulatePrices') ?? 'true');
+    let defaultRegime = localStorage.getItem('defaultRegime') || 'bareme';
+    let defaultAbattement = JSON.parse(localStorage.getItem('defaultAbattement') ?? 'false');
+
+    // === MAPPING COINGECKO (symbol -> id) ===
+    const symbolToCoingeckoId = {
+      'BTC': 'bitcoin',
+      'ETH': 'ethereum',
+      'SOL': 'solana',
+      'ONDO': 'ondo',
+      'JUP': 'jupiter-exchange-solana',
+      'FET': 'fetch-ai',
+      'GRT': 'the-graph'
+    };
+
+    // === MOCK PRICES ===
+    const mockPrices = {
+      ONDO: { base: 0.68, min: 0.60, max: 0.75 },
+      ASTER: { base: 1.18, min: 1.10, max: 1.25 }
+    };
+
+    const updateMockPrices = () => {
+      positions.forEach(p => {
+        if (p.manual) return;
+        const mock = mockPrices[p.sym] || { base: p.entryUSD, min: p.entryUSD * 0.9, max: p.entryUSD * 1.1 };
+        const variation = (Math.random() - 0.5) * 0.04;
+        p.currentUSD = Math.max(mock.min, Math.min(mock.max, mock.base + variation));
+        const qty = p.amountUSD / p.entryUSD;
+        p.plUSD = Math.round(qty * (p.currentUSD - p.entryUSD));
+      });
+    };
+
+    const fetchRealPrices = async () => {
+      const ids = new Set();
+      positions.forEach(p => {
+        if (p.manual) return;
+        const id = symbolToCoingeckoId[p.sym.toUpperCase()];
+        if (id) ids.add(id);
+      });
+      if (ids.size === 0) return;
+
+      const url = `https://api.coingecko.com/api/v3/simple/price?ids=${Array.from(ids).join(',')}&vs_currencies=usd`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Erreur API CoinGecko');
+      const data = await res.json();
+
+      positions.forEach(p => {
+        if (p.manual) return;
+        const id = symbolToCoingeckoId[p.sym.toUpperCase()];
+        if (!id || !data[id] || !data[id].usd) return;
+        const price = data[id].usd;
+        p.currentUSD = price;
+        const qty = p.amountUSD / p.entryUSD;
+        p.plUSD = Math.round(qty * (price - p.entryUSD));
+      });
+    };
+
+    // === CHARGEMENT DES DONNÉES CLIENT ===
+    const loadClientData = () => {
+      const rawPos = localStorage.getItem(storageKey('positions'));
+      const rawTrades = localStorage.getItem(storageKey('trades'));
+      const rawRetraits = localStorage.getItem(storageKey('retraits'));
+      const rawProfile = localStorage.getItem(storageKey('clientProfile'));
+      const rawRisk = localStorage.getItem(storageKey('riskProfile'));
+
+      if (!rawPos && currentClientId === 'client_1') {
+        positions = [
+          { sym: "ONDO", amountUSD: 33000, entryUSD: 1.01, currentUSD: 0.68, plUSD: 0, state: "risque", manual: false },
+          { sym: "ASTER", amountUSD: 12000, entryUSD: 1.20, currentUSD: 1.18, plUSD: 0, state: "risque", manual: false }
+        ];
+        trades = [
+          { date: "2025-11-01", sym: "ONDO", amountUSD: 30000, priceUSD: 1.02, exitUSD: 1.48, plUSD: 13461.87, state: "new" }
+        ];
+        retraits = [
+          { date: "2025-11-12", amountUSD: 2270, note: "Retrait personnel" }
+        ];
+        clientProfile = {
+          name: "",
+          email: "",
+          horizon: "",
+          risk: "",
+          goal: "",
+          baseCapital: 36000
+        };
+        riskProfile = {
+          knowledge: "",
+          experience: "",
+          capacity: "",
+          objective: "",
+          score: 0,
+          level: "",
+          comment: ""
+        };
+        save();
+      } else {
+        positions = rawPos ? JSON.parse(rawPos) : [];
+        trades = rawTrades ? JSON.parse(rawTrades) : [];
+        retraits = rawRetraits ? JSON.parse(rawRetraits) : [];
+        clientProfile = rawProfile ? JSON.parse(rawProfile) : {
+          name: "",
+          email: "",
+          horizon: "",
+          risk: "",
+          goal: "",
+          baseCapital: 36000
+        };
+        riskProfile = rawRisk ? JSON.parse(rawRisk) : {
+          knowledge: "",
+          experience: "",
+          capacity: "",
+          objective: "",
+          score: 0,
+          level: "",
+          comment: ""
+        };
+      }
+    };
+
+    const switchClient = (id) => {
+      currentClientId = id;
+      localStorage.setItem('currentClientId', id);
+      loadClientData();
+loadStakings();
+renderStaking();
+      applyClientProfileToUI();
+      applyRiskProfileToUI();
+      render();
+      updatePrices();
+      refreshClientSelect();
+      showToast(`Client changé : ${clientsMeta.find(c => c.id === id)?.name || id}`, 'info');
+    };
+
+    // === ELEMENTS ===
+    const els = {
+      banner: document.getElementById('banner'),
+      lastUpdated: document.getElementById('last-updated'),
+      statsGrid: document.getElementById('stats-grid'),
+      positionsCard: document.getElementById('positions-card'),
+      tradesCard: document.getElementById('trades-card'),
+      positionsTable: document.getElementById('positions-table'),
+      tradesTable: document.getElementById('trades-table'),
+      retraitsTable: document.getElementById('retraits-table'),
+      modal: document.getElementById('modal'),
+      modalTitle: document.getElementById('modal-title'),
+      form: document.getElementById('modal-form'),
+      symField: document.getElementById('sym-field'),
+      amountField: document.getElementById('amount-field'),
+      priceField: document.getElementById('price-field'),
+      exitPriceField: document.getElementById('exit-price-field'),
+      dateField: document.getElementById('date-field'),
+      noteField: document.getElementById('note-field'),
+      sym: document.getElementById('sym'),
+      amount: document.getElementById('amount'),
+      price: document.getElementById('price'),
+      exitPrice: document.getElementById('exit-price'),
+      date: document.getElementById('date'),
+      note: document.getElementById('note'),
+      addPosBtn: document.getElementById('add-position-btn'),
+      addTradeBtn: document.getElementById('add-trade-btn'),
+      addRetraitBtn: document.getElementById('add-retrait-btn'),
+      closeModal: document.getElementById('close-modal'),
+      themeToggle: document.getElementById('theme-toggle'),
+      refreshBtn: document.getElementById('refresh-btn'),
+      exportPDF: document.getElementById('export-pdf'),
+      exportClientReport: document.getElementById('export-client-report'),
+      emailClientReport: document.getElementById('email-client-report'),
+      calcFiscal: document.getElementById('calc-fiscal'),
+      fiscalResult: document.getElementById('fiscal-result'),
+      plusValues: document.getElementById('plus-values'),
+      moinsValues: document.getElementById('moins-values'),
+      revenus: document.getElementById('revenus'),
+      abattement: document.getElementById('abattement'),
+      settingsTheme: document.getElementById('settings-theme-dark'),
+      settingsRefresh: document.getElementById('settings-refresh-interval'),
+      settingsSimulate: document.getElementById('settings-simulate'),
+      settingsDefaultRegimeBareme: document.getElementById('settings-regime-bareme'),
+      settingsDefaultRegimePFU: document.getElementById('settings-regime-pfu'),
+      settingsDefaultAbatt: document.getElementById('settings-default-abatt'),
+      btnExportData: document.getElementById('btn-export-data'),
+      btnResetData: document.getElementById('btn-reset-data'),
+      clientSelect: document.getElementById('client-select'),
+      addClientBtn: document.getElementById('add-client-btn'),
+      clientName: document.getElementById('client-name'),
+      clientEmail: document.getElementById('client-email'),
+      clientHorizon: document.getElementById('client-horizon'),
+      clientRisk: document.getElementById('client-risk'),
+      clientGoal: document.getElementById('client-goal'),
+      clientBaseCapital: document.getElementById('client-base-capital'),
+      cfClientName: document.getElementById('cf-client-name'),
+      cfClientEmail: document.getElementById('cf-client-email'),
+      cfClientHorizon: document.getElementById('cf-client-horizon'),
+      cfClientRisk: document.getElementById('cf-client-risk'),
+      cfClientGoal: document.getElementById('cf-client-goal'),
+      riskKnowledge: document.getElementById('risk-knowledge'),
+      riskExperience: document.getElementById('risk-experience'),
+      riskCapacity: document.getElementById('risk-capacity'),
+      riskObjective: document.getElementById('risk-objective'),
+      riskCalcBtn: document.getElementById('risk-calc-btn'),
+      riskResult: document.getElementById('risk-result'),
+      riskScoreBadge: document.getElementById('risk-score-badge'),
+      riskLevel: document.getElementById('risk-level'),
+      riskComment: document.getElementById('risk-comment'),
+      clientReport: document.getElementById('client-report'),
+      toastContainer: document.getElementById('toast-container')
+    };
+
+    let modalType = 'position';
+    let priceUpdateIntervalId = null;
+
+    const dollar = n => `$${Math.abs(n).toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+    const pct = n => `${n >= 0 ? '+' : ''}${n.toFixed(2)} %`;
+
+    const save = () => {
+      localStorage.setItem(storageKey('positions'), JSON.stringify(positions));
+      localStorage.setItem(storageKey('trades'), JSON.stringify(trades));
+      localStorage.setItem(storageKey('retraits'), JSON.stringify(retraits));
+      localStorage.setItem(storageKey('clientProfile'), JSON.stringify(clientProfile));
+      localStorage.setItem(storageKey('riskProfile'), JSON.stringify(riskProfile));
+    };
+
+    // === TOASTS (pop-up notifications) ===
+    const showToast = (message, type = 'success') => {
+      const container = els.toastContainer;
+      if (!container) return;
+
+      const toast = document.createElement('div');
+
+      let baseClasses =
+        'pointer-events-auto flex items-center gap-2 px-3 py-2 rounded-xl shadow-lg text-xs ' +
+        'border transition transform duration-200 translate-y-0 opacity-100';
+
+      let typeClasses = '';
+      if (type === 'success') {
+        typeClasses = 'bg-emerald-600 border-emerald-500 text-white';
+      } else if (type === 'error') {
+        typeClasses = 'bg-rose-600 border-rose-500 text-white';
+      } else {
+        typeClasses = 'bg-zinc-900 border-zinc-700 text-zinc-50';
+      }
+
+      toast.className = baseClasses + ' ' + typeClasses;
+
+      toast.innerHTML = `
+        <span class="inline-flex items-center justify-center">
+          <i data-lucide="${type === 'error' ? 'alert-circle' : type === 'success' ? 'check-circle-2' : 'info'}"
+             class="w-4 h-4"></i>
+        </span>
+        <span>${message}</span>
+      `;
+
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-1');
+        setTimeout(() => {
+          toast.remove();
+        }, 200);
+      }, 2500);
+    };
+
+    const refreshClientSelect = () => {
+      if (!els.clientSelect) return;
+      els.clientSelect.innerHTML = clientsMeta.map(c => `
+        <option value="${c.id}" ${c.id === currentClientId ? 'selected' : ''}>
+          ${c.name}
+        </option>
+      `).join('');
+    };
+
+    const render = () => {
+      const baseCapital = clientProfile.baseCapital && !isNaN(clientProfile.baseCapital)
+        ? Number(clientProfile.baseCapital)
+        : 36000;
+
+      const sumPositionsAmount = positions.reduce((s, p) => s + p.amountUSD, 0);
+      const sumUnreal = positions.reduce((s, p) => s + (p.plUSD || 0), 0);
+      const sumTrades = trades.reduce((s, t) => s + (t.plUSD || 0), 0);
+      const sumRetraits = retraits.reduce((s, r) => s + r.amountUSD, 0);
+
+      const capital = baseCapital + sumTrades - sumRetraits;
+      const perf = baseCapital > 0 ? ((sumTrades - sumRetraits) / baseCapital) * 100 : 0;
+
+      els.statsGrid.innerHTML = `
+        <div class="bg-white dark:bg-zinc-900 border p-5 rounded-2xl">
+          <div class="flex justify-between mb-3">
+            <div class="flex gap-3">
+              <div class="p-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800">
+                <i data-lucide="wallet"></i>
+              </div>
+              <div class="text-sm text-zinc-600 dark:text-zinc-400">Capital total</div>
+            </div>
+            <div class="text-xs px-2 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 flex items-center gap-1">
+              <i data-lucide="arrow-up-right" class="w-3 h-3"></i> base: ${dollar(baseCapital)}
+            </div>
+          </div>
+          <div class="text-3xl font-bold">${dollar(capital)}</div>
+          <svg width="80" height="28" class="mt-3">
+            <path d="M0,14 L80,10" fill="none" stroke="#10b981" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <div class="bg-white dark:bg-zinc-900 border p-5 rounded-2xl">
+          <div class="flex justify-between mb-3">
+            <div class="flex gap-3">
+              <div class="p-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800">
+                <i data-lucide="trending-up"></i>
+              </div>
+              <div class="text-sm text-zinc-600 dark:text-zinc-400">Perf période</div>
+            </div>
+            <div class="text-xs px-2 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 flex items-center gap-1">
+              <i data-lucide="arrow-up-right" class="w-3 h-3"></i> Mois
+            </div>
+          </div>
+          <div class="text-3xl font-bold">${pct(perf)}</div>
+          <svg width="80" height="28" class="mt-3">
+            <path d="M0,14 L80,10" fill="none" stroke="#10b981" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <div class="bg-white dark:bg-zinc-900 border p-5 rounded-2xl">
+          <div class="flex justify-between mb-3">
+            <div class="flex gap-3">
+              <div class="p-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800">
+                <i data-lucide="calendar"></i>
+              </div>
+              <div class="text-sm text-zinc-600 dark:text-zinc-400">Perf YTD</div>
+            </div>
+            <div class="text-xs px-2 py-1 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 flex items-center gap-1">
+              <i data-lucide="arrow-up-right" class="w-3 h-3"></i> YTD
+            </div>
+          </div>
+          <div class="text-3xl font-bold">${pct(perf)}</div>
+          <svg width="80" height="28" class="mt-3">
+            <path d="M0,14 L80,10" fill="none" stroke="#10b981" stroke-width="2"/>
+          </svg>
+        </div>
+
+        <div class="bg-white dark:bg-zinc-900 border p-5 rounded-2xl">
+          <div class="flex justify-between mb-3">
+            <div class="flex gap-3">
+              <div class="p-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800">
+                <i data-lucide="piggy-bank"></i>
+              </div>
+              <div class="text-sm text-zinc-600 dark:text-zinc-400">Retraits</div>
+            </div>
+            <div class="text-xs px-2 py-1 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300 flex items-center gap-1">
+              <i data-lucide="arrow-down-right" class="w-3 h-3"></i> cumul
+            </div>
+          </div>
+          <div class="text-3xl font-bold">${dollar(sumRetraits)}</div>
+          <svg width="80" height="28" class="mt-3">
+            <path d="M0,10 L80,14" fill="none" stroke="#ef4444" stroke-width="2"/>
+          </svg>
+        </div>
+      `;
+
+      // DASHBOARD POSITIONS
+      els.positionsCard.innerHTML = `
+        <div class="flex justify-between mb-5">
+          <h3 class="text-lg font-semibold">Positions</h3>
+        </div>
+        <div class="overflow-x-auto max-h-64">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-left text-zinc-500 border-b dark:border-zinc-800">
+                <th>Token</th>
+                <th>Montant</th>
+                <th>P/L</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${positions.map(p => `
+                <tr class="border-t dark:border-zinc-800">
+                  <td class="py-3 flex items-center gap-2">
+                    ${renderTokenIcon(p.sym)}
+                    <span class="font-medium">${p.sym}</span>
+                  </td>
+                  <td class="py-3">${dollar(p.amountUSD)}</td>
+                  <td class="py-3 ${p.plUSD >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                    ${p.plUSD >= 0 ? '+' : '-'}${dollar(Math.abs(p.plUSD))}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-4 p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl border border-zinc-200 dark:border-zinc-700 flex justify-between text-sm">
+          <span class="text-zinc-600 dark:text-zinc-400">Totaux</span>
+          <div class="flex gap-6">
+            <div>Montant: <strong>${dollar(sumPositionsAmount)}</strong></div>
+            <div>P/L: <strong class="${sumUnreal >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+              ${sumUnreal >= 0 ? '+' : '-'}${dollar(Math.abs(sumUnreal))}
+            </strong></div>
+          </div>
+        </div>
+      `;
+
+      // DASHBOARD TRADES
+      els.tradesCard.innerHTML = `
+        <div class="flex justify-between mb-5">
+          <h3 class="text-lg font-semibold">Trades</h3>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-left text-zinc-500 border-b dark:border-zinc-800">
+                <th>Date</th>
+                <th>Token</th>
+                <th>P/L</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${trades.slice(0, 1).map(t => `
+                <tr class="border-t dark:border-zinc-800">
+                  <td class="py-3">${new Date(t.date).toLocaleDateString()}</td>
+                  <td class="py-3 flex items-center gap-2">
+                    ${renderTokenIcon(t.sym)}
+                    <span class="font-medium">${t.sym}</span>
+                  </td>
+                  <td class="py-3 ${t.plUSD >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                    ${t.plUSD >= 0 ? '+' : '-'}${dollar(Math.abs(t.plUSD))}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-4 p-3 bg-zinc-50 dark:bg-zinc-800 rounded-xl border border-zinc-200 dark:border-zinc-700 text-sm text-right">
+          P/L totale: <strong class="${sumTrades >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+            ${sumTrades >= 0 ? '+' : '-'}${dollar(Math.abs(sumTrades))}
+          </strong>
+        </div>
+      `;
+
+      // TABLE POSITIONS
+      els.positionsTable.innerHTML = `
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-zinc-500 border-b dark:border-zinc-800">
+              <th>Token</th>
+              <th>Montant</th>
+              <th>Entrée</th>
+              <th>Actuel</th>
+              <th>P/L</th>
+              <th>État</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${positions.map((p, i) => `
+              <tr class="border-t dark:border-zinc-800">
+                <td class="py-3 flex items-center gap-2">
+                  ${renderTokenIcon(p.sym)}
+                  <span class="font-medium">${p.sym}</span>
+                </td>
+                <td class="py-3">${dollar(p.amountUSD)}</td>
+                <td class="py-3">$${p.entryUSD}</td>
+                <td class="py-3">
+                  <div class="flex items-center gap-2">
+                    <span>$${p.currentUSD.toFixed(4)}</span>
+                    <button onclick="editCurrentPrice(${i})" class="p-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800" title="Modifier le cours">
+                      <i data-lucide="edit-3" class="w-4 h-4 text-zinc-500"></i>
+                    </button>
+                    ${p.manual ? '<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500">manuel</span>' : ''}
+                  </div>
+                </td>
+                <td class="py-3 ${p.plUSD >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                  ${p.plUSD >= 0 ? '+' : '-'}${dollar(Math.abs(p.plUSD))}
+                </td>
+                <td class="py-3">
+                  <span class="px-2 py-1 text-xs rounded-full border border-zinc-300 dark:border-zinc-700">${p.state}</span>
+                </td>
+                <td class="py-3">
+                  <button onclick="deletePosition(${i})" class="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                    <i data-lucide="trash-2" class="w-4 h-4 text-zinc-500"></i>
+                  </button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      // TABLE TRADES
+      els.tradesTable.innerHTML = `
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-zinc-500 border-b dark:border-zinc-800">
+              <th>Date</th>
+              <th>Token</th>
+              <th>Montant</th>
+              <th>Entrée</th>
+              <th>Sortie</th>
+              <th>P/L</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${trades.map((t, i) => `
+              <tr class="border-t dark:border-zinc-800">
+                <td class="py-3">${new Date(t.date).toLocaleDateString()}</td>
+                <td class="py-3 flex items-center gap-2">
+                  ${renderTokenIcon(t.sym)}
+                  <span class="font-medium">${t.sym}</span>
+                </td>
+                <td class="py-3">${dollar(t.amountUSD)}</td>
+                <td class="py-3">$${t.priceUSD}</td>
+                <td class="py-3">${t.exitUSD ? '$' + t.exitUSD : '-'}</td>
+                <td class="py-3 ${t.plUSD >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                  ${t.plUSD >= 0 ? '+' : '-'}${dollar(Math.abs(t.plUSD))}
+                </td>
+                <td class="py-3">
+                  <button onclick="deleteTrade(${i})" class="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                    <i data-lucide="trash-2" class="w-4 h-4 text-zinc-500"></i>
+                  </button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      // TABLE RETRAITS
+      els.retraitsTable.innerHTML = `
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-zinc-500 border-b dark:border-zinc-800">
+              <th>Date</th>
+              <th>Montant</th>
+              <th>Note</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${retraits.map((r, i) => `
+              <tr class="border-t dark:border-zinc-800">
+                <td class="py-3">${new Date(r.date).toLocaleDateString()}</td>
+                <td class="py-3">${dollar(r.amountUSD)}</td>
+                <td class="py-3">${r.note}</td>
+                <td class="py-3">
+                  <button onclick="deleteRetrait(${i})" class="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">
+                    <i data-lucide="trash-2" class="w-4 h-4 text-zinc-500"></i>
+                  </button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+
+      updateConformiteClientCard();
+      applyRiskProfileToUI();
+      lucide.createIcons();
+    };
+
+    // === FISCALITÉ ===
+    els.calcFiscal.onclick = () => {
+      const pv = parseFloat(els.plusValues.value) || 0;
+      const mv = parseFloat(els.moinsValues.value) || 0;
+      const revenu = parseFloat(els.revenus.value) || 0;
+      const abatt = els.abattement.checked ? 0.3 : 0;
+
+      const net = pv - mv;
+      const netAbatt = net * (1 - abatt);
+      const taxable = Math.max(0, netAbatt);
+
+      const regime = document.querySelector('input[name="regime-fiscal"]:checked')?.value || 'bareme';
+
+      let ir = 0;
+      let ps = 0;
+      let labelIR = '';
+      const labelPS = 'Prélèvements sociaux (17,2%)';
+
+      if (regime === 'pfu') {
+        ir = taxable * 0.128;
+        ps = taxable * 0.172;
+        labelIR = 'IR (12,8% inclus dans PFU)';
+      } else {
+        ir = taxable > 30500 ? taxable * 0.30 : taxable * 0.11;
+        ps = taxable * 0.172;
+        labelIR = 'IR (barème 11% – 30%)';
+      }
+
+      const total = ir + ps;
+
+      els.fiscalResult.innerHTML = `
+        <div class="text-sm space-y-2">
+          <div><strong>Régime :</strong> ${
+            regime === 'pfu'
+              ? 'PFU 30% (12,8% IR + 17,2% PS)'
+              : 'Barème progressif + prélèvements sociaux'
+          }</div>
+          <div><strong>Plus-value nette :</strong> ${dollar(net)}</div>
+          <div><strong>Abattement 30% :</strong> -${dollar(net * abatt)}</div>
+          <div><strong>Imposable :</strong> ${dollar(taxable)}</div>
+          <div><strong>${labelIR} :</strong> ${dollar(ir)}</div>
+          <div><strong>${labelPS} :</strong> ${dollar(ps)}</div>
+          <div class="pt-2 border-t dark:border-zinc-700">
+            <strong>Impôt total :</strong>
+            <span class="text-rose-600">${dollar(total)}</span>
+          </div>
+        </div>
+      `;
+    };
+
+    // === EXPORT PDF COMPLET DASHBOARD ===
+    els.exportPDF.onclick = () => {
+      const element = document.body;
+      const opt = {
+        margin: 0.5,
+        filename: `Valoris_Capital_Dashboard_${new Date().toISOString().split('T')[0]}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().set(opt).from(element).save();
+      showToast('Export PDF dashboard lancé', 'info');
+    };
+
+    // === RAPPORT CLIENT PDF ===
+    const translateHorizon = (h) => {
+      if (h === 'court') return 'Court terme (< 3 ans)';
+      if (h === 'moyen') return 'Moyen terme (3–8 ans)';
+      if (h === 'long') return 'Long terme (> 8 ans)';
+      return '-';
+    };
+
+    const translateRiskLabel = (r) => {
+      if (r === 'prudent') return 'Prudent';
+      if (r === 'equilibre') return 'Équilibré';
+      if (r === 'dynamique') return 'Dynamique';
+      if (r === 'agressif') return 'Agressif';
+      return '';
+    };
+
+    const buildClientReport = () => {
+      if (!els.clientReport) return;
+
+      const baseCapital = clientProfile.baseCapital && !isNaN(clientProfile.baseCapital)
+        ? Number(clientProfile.baseCapital)
+        : 36000;
+
+      const sumUnreal = positions.reduce((s, p) => s + (p.plUSD || 0), 0);
+      const sumTrades = trades.reduce((s, t) => s + (t.plUSD || 0), 0);
+      const sumRetraits = retraits.reduce((s, r) => s + r.amountUSD, 0);
+
+      const capital = baseCapital + sumTrades - sumRetraits;
+      const perf = baseCapital > 0 ? ((sumTrades - sumRetraits) / baseCapital) * 100 : 0;
+      const today = new Date();
+      const dateStr = today.toLocaleDateString('fr-FR');
+
+      const horizonText = translateHorizon(clientProfile.horizon);
+      const riskText = translateRiskLabel(clientProfile.risk) || (riskProfile.level || '-');
+
+      const positionsRows = positions.map(p => `
+        <tr class="border-b border-zinc-200">
+          <td class="py-1.5">${p.sym}</td>
+          <td class="py-1.5 text-right">${dollar(p.amountUSD)}</td>
+          <td class="py-1.5 text-right">$${p.entryUSD}</td>
+          <td class="py-1.5 text-right">$${p.currentUSD.toFixed(4)}</td>
+          <td class="py-1.5 text-right ${p.plUSD >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+            ${p.plUSD >= 0 ? '+' : '-'}${dollar(Math.abs(p.plUSD))}
+          </td>
+        </tr>
+      `).join('');
+
+      const tradesRows = trades.map(t => `
+        <tr class="border-b border-zinc-200">
+          <td class="py-1.5">${new Date(t.date).toLocaleDateString('fr-FR')}</td>
+          <td class="py-1.5">${t.sym}</td>
+          <td class="py-1.5 text-right">${dollar(t.amountUSD)}</td>
+          <td class="py-1.5 text-right">$${t.priceUSD}</td>
+          <td class="py-1.5 text-right">${t.exitUSD ? '$' + t.exitUSD : '-'}</td>
+          <td class="py-1.5 text-right ${t.plUSD >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+            ${t.plUSD >= 0 ? '+' : '-'}${dollar(Math.abs(t.plUSD))}
+          </td>
+        </tr>
+      `).join('');
+
+      const retraitsRows = retraits.map(r => `
+        <tr class="border-b border-zinc-200">
+          <td class="py-1.5">${new Date(r.date).toLocaleDateString('fr-FR')}</td>
+          <td class="py-1.5 text-right">${dollar(r.amountUSD)}</td>
+          <td class="py-1.5">${r.note || '-'}</td>
+        </tr>
+      `).join('');
+
+      els.clientReport.innerHTML = `
+        <div>
+          <div class="flex items-start justify-between mb-4">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-zinc-900 to-zinc-700"></div>
+                <div>
+                  <div class="text-sm font-bold">Valoris Capital</div>
+                  <div class="text-[11px] text-zinc-500">Rapport de gestion crypto</div>
+                </div>
+              </div>
+              <div class="text-[11px] text-zinc-500">
+                Rapport généré le ${dateStr}
+              </div>
+            </div>
+            <div class="text-right text-[11px]">
+              <div class="font-semibold text-xs">Client</div>
+              <div>${clientProfile.name || '-'}</div>
+              <div class="text-zinc-500">${clientProfile.email || ''}</div>
+            </div>
+          </div>
+
+          <hr class="border-zinc-200 mb-4">
+
+          <h2 class="text-sm font-semibold mb-2">1. Profil client & cadre d’investissement</h2>
+          <div class="grid grid-cols-2 gap-3 mb-3">
+            <div class="text-[11px] space-y-1">
+              <div><span class="font-semibold">Horizon :</span> ${horizonText}</div>
+              <div><span class="font-semibold">Profil de risque :</span> ${riskText}</div>
+              <div><span class="font-semibold">Capital de base :</span> ${dollar(baseCapital)}</div>
+            </div>
+            <div class="text-[11px]">
+              <div class="font-semibold mb-1">Objectif principal</div>
+              <div class="border border-zinc-200 rounded-md p-2 min-h-[40px]">
+                ${clientProfile.goal || '<span class="text-zinc-400">Non renseigné</span>'}
+              </div>
+            </div>
+          </div>
+
+          <h2 class="text-sm font-semibold mb-2 mt-3">2. Synthèse de performance</h2>
+          <div class="grid grid-cols-2 gap-3 mb-3">
+            <div class="border border-zinc-200 rounded-md p-2">
+              <div class="text-[11px] text-zinc-500 mb-1">Capital de référence</div>
+              <div class="text-base font-semibold">${dollar(baseCapital)}</div>
+            </div>
+            <div class="border border-zinc-200 rounded-md p-2">
+              <div class="text-[11px] text-zinc-500 mb-1">Valeur de référence (hors valorisation des positions)</div>
+              <div class="text-base font-semibold">${dollar(capital)}</div>
+            </div>
+            <div class="border border-zinc-200 rounded-md p-2">
+              <div class="text-[11px] text-zinc-500 mb-1">P/L réalisés (trades)</div>
+              <div class="text-base font-semibold ${sumTrades >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                ${sumTrades >= 0 ? '+' : '-'}${dollar(Math.abs(sumTrades))}
+              </div>
+            </div>
+            <div class="border border-zinc-200 rounded-md p-2">
+              <div class="text-[11px] text-zinc-500 mb-1">Retraits cumulés</div>
+              <div class="text-base font-semibold text-rose-600">
+                -${dollar(sumRetraits)}
+              </div>
+            </div>
+          </div>
+          <div class="border border-zinc-200 rounded-md p-2 mb-4">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] text-zinc-500">Performance sur base capital de référence</span>
+              <span class="text-sm font-semibold ${perf >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                ${pct(perf)}
+              </span>
+            </div>
+          </div>
+
+          <h2 class="text-sm font-semibold mb-2 mt-3">3. Positions ouvertes</h2>
+          ${
+            positions.length === 0
+              ? '<p class="text-[11px] text-zinc-500 mb-2">Aucune position ouverte.</p>'
+              : `
+                <table class="w-full text-[11px] border border-zinc-200 mb-3" cellspacing="0">
+                  <thead class="bg-zinc-50">
+                    <tr>
+                      <th class="text-left px-2 py-1.5 border-b border-zinc-200">Token</th>
+                      <th class="text-right px-2 py-1.5 border-b border-zinc-200">Montant</th>
+                      <th class="text-right px-2 py-1.5 border-b border-zinc-200">Entrée</th>
+                      <th class="text-right px-2 py-1.5 border-b border-zinc-200">Actuel</th>
+                      <th class="text-right px-2 py-1.5 border-b border-zinc-200">P/L latent</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${positionsRows}
+                  </tbody>
+                </table>
+                <p class="text-[11px] text-zinc-500 mb-2">
+                  P/L latent total :
+                  <span class="${sumUnreal >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                    ${sumUnreal >= 0 ? '+' : '-'}${dollar(Math.abs(sumUnreal))}
+                  </span>
+                </p>
+              `
+          }
+
+          <h2 class="text-sm font-semibold mb-2 mt-3">4. Historique des trades</h2>
+          ${
+            trades.length === 0
+              ? '<p class="text-[11px] text-zinc-500 mb-2">Aucun trade enregistré.</p>'
+              : `
+                <table class="w-full text-[11px] border border-zinc-200 mb-3" cellspacing="0">
+                  <thead class="bg-zinc-50">
+                    <tr>
+                      <th class="text-left px-2 py-1.5 border-b border-zinc-200">Date</th>
+                      <th class="text-left px-2 py-1.5 border-b border-zinc-200">Token</th>
+                      <th class="text-right px-2 py-1.5 border-b border-zinc-200">Montant</th>
+                      <th class="text-right px-2 py-1.5 border-b border-zinc-200">Entrée</th>
+                      <th class="text-right px-2 py-1.5 border-b border-zinc-200">Sortie</th>
+                      <th class="text-right px-2 py-1.5 border-b border-zinc-200">P/L</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${tradesRows}
+                  </tbody>
+                </table>
+              `
+          }
+
+          <h2 class="text-sm font-semibold mb-2 mt-3">5. Retraits</h2>
+          ${
+            retraits.length === 0
+              ? '<p class="text-[11px] text-zinc-500 mb-2">Aucun retrait enregistré.</p>'
+              : `
+                <table class="w-full text-[11px] border border-zinc-200 mb-3" cellspacing="0">
+                  <thead class="bg-zinc-50">
+                    <tr>
+                      <th class="text-left px-2 py-1.5 border-b border-zinc-200">Date</th>
+                      <th class="text-right px-2 py-1.5 border-b border-zinc-200">Montant</th>
+                      <th class="text-left px-2 py-1.5 border-b border-zinc-200">Note</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${retraitsRows}
+                  </tbody>
+                </table>
+              `
+          }
+
+          <h2 class="text-sm font-semibold mb-2 mt-3">6. Profil de risque & conformité</h2>
+          <div class="border border-zinc-200 rounded-md p-2 mb-2 text-[11px]">
+            <div class="flex justify-between mb-1">
+              <span><strong>Profil calculé :</strong> ${riskProfile.level || '-'}</span>
+              <span>Score : ${riskProfile.score || '-'}/12</span>
+            </div>
+            <div class="text-zinc-600">
+              ${riskProfile.comment || '<span class="text-zinc-400">Profil non calculé.</span>'}
+            </div>
+          </div>
+          <p class="text-[10px] text-zinc-400 mt-3">
+            Ce rapport est fourni à titre informatif et ne constitue pas un conseil en investissement personnalisé.
+            Les performances passées ne préjugent pas des performances futures.
+          </p>
+        </div>
+      `;
+    };
+
+    if (els.exportClientReport) {
+      els.exportClientReport.onclick = () => {
+        buildClientReport();
+        const element = els.clientReport;
+        const safeName = (clientProfile.name || currentClientId || 'client')
+          .replace(/[^a-z0-9_\-]/gi, '_');
+
+        const oldDisplay = element.style.display;
+        element.style.display = 'block';
+
+        const opt = {
+          margin: 0.5,
+          filename: `Valoris_Rapport_${safeName}_${new Date().toISOString().split('T')[0]}.pdf`,
+          image: { type: 'jpeg', quality: 0.98 },
+          html2canvas: { scale: 2 },
+          jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+        };
+
+        html2pdf()
+          .set(opt)
+          .from(element)
+          .save()
+          .then(() => {
+            element.style.display = oldDisplay || 'none';
+            showToast('Rapport client PDF généré', 'success');
+          })
+          .catch(() => {
+            element.style.display = oldDisplay || 'none';
+            showToast('Erreur lors de la génération du rapport', 'error');
+          });
+      };
+    }
+
+    // === BOUTON EMAIL RAPPORT CLIENT ===
+    if (els.emailClientReport) {
+      els.emailClientReport.onclick = () => {
+        const email = (clientProfile.email || '').trim();
+        if (!email) {
+          alert("Aucune adresse email renseignée pour ce client. Va dans Paramètres > Profil client pour l'ajouter.");
+          return;
+        }
+        const name = clientProfile.name || 'Client';
+        const subject = `Rapport de gestion - Valoris Capital`;
+        const body = `Bonjour ${name},
+
+Veuillez trouver ci-joint votre rapport de gestion crypto Valoris Capital.
+
+N'hésitez pas à me faire un retour si vous avez des questions.
+
+Bien à vous,
+Valoris Capital`;
+
+        const mailto = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        window.location.href = mailto;
+        showToast(`Préparation de l'email pour ${email}`, 'info');
+      };
+    }
+
+    // === MODAL & ACTIONS ===
+    window.deletePosition = i => {
+      const p = positions[i];
+      positions.splice(i, 1);
+      save();
+      render();
+      showToast(`Position ${p?.sym || ''} supprimée`, 'info');
+    };
+
+    window.deleteTrade = i => {
+      const t = trades[i];
+      trades.splice(i, 1);
+      save();
+      render();
+      showToast(`Trade ${t?.sym || ''} supprimé`, 'info');
+    };
+
+    window.deleteRetrait = i => {
+      const r = retraits[i];
+      retraits.splice(i, 1);
+      save();
+      render();
+      showToast(`Retrait de ${r ? dollar(r.amountUSD) : ''} supprimé`, 'info');
+    };
+
+    window.editCurrentPrice = (i) => {
+      const p = positions[i];
+      const current = p.currentUSD || p.entryUSD;
+      const input = prompt(`Nouveau cours pour ${p.sym} (USD) :`, current.toFixed(4));
+      if (input === null) return;
+      const newPrice = parseFloat(input);
+      if (isNaN(newPrice) || newPrice <= 0) {
+        alert("Veuillez entrer un prix valide.");
+        return;
+      }
+      p.currentUSD = newPrice;
+      const qty = p.amountUSD / p.entryUSD;
+      p.plUSD = Math.round(qty * (newPrice - p.entryUSD));
+      p.manual = true;
+      save();
+      render();
+      showToast(`Cours de ${p.sym} mis à jour manuellement`, 'info');
+    };
+
+    const openModal = (type) => {
+      modalType = type;
+      els.modalTitle.textContent =
+        type === 'position' ? 'Ajouter une position'
+        : type === 'trade' ? 'Ajouter un trade'
+        : 'Ajouter un retrait';
+
+      els.symField.classList.toggle('hidden', type === 'retrait');
+      els.priceField.classList.toggle('hidden', type === 'retrait');
+      els.exitPriceField.classList.toggle('hidden', type !== 'trade');
+      els.dateField.classList.toggle('hidden', type === 'position');
+      els.noteField.classList.toggle('hidden', type === 'position');
+
+      els.modal.classList.remove('hidden');
+      els.modal.classList.add('flex');
+    };
+
+    if (els.addPosBtn) els.addPosBtn.onclick = () => openModal('position');
+    if (els.addTradeBtn) els.addTradeBtn.onclick = () => openModal('trade');
+    if (els.addRetraitBtn) els.addRetraitBtn.onclick = () => openModal('retrait');
+    if (els.closeModal) els.closeModal.onclick = () => els.modal.classList.add('hidden');
+
+    if (els.form) {
+      els.form.onsubmit = e => {
+        e.preventDefault();
+        const sym = els.sym.value.toUpperCase();
+        const amount = parseFloat(els.amount.value);
+        const price = parseFloat(els.price.value);
+        const exit = parseFloat(els.exitPrice.value);
+        const date = els.date.value || new Date().toISOString().split('T')[0];
+        const note = els.note.value;
+
+        if (modalType === 'position') {
+          positions.push({
+            sym,
+            amountUSD: amount,
+            entryUSD: price,
+            currentUSD: price,
+            plUSD: 0,
+            state: "risque",
+            manual: false
+          });
+          if (!mockPrices[sym]) mockPrices[sym] = { base: price, min: price * 0.9, max: price * 1.1 };
+        } else if (modalType === 'trade') {
+          const qty = amount / price;
+          const pl = (exit - price) * qty;
+          trades.push({ date, sym, amountUSD: amount, priceUSD: price, exitUSD: exit, plUSD: Math.round(pl), state: "new" });
+        } else if (modalType === 'retrait') {
+          retraits.push({ date, amountUSD: amount, note });
+        }
+
+        els.sym.value = '';
+        els.amount.value = '';
+        els.price.value = '';
+        els.exitPrice.value = '';
+        els.date.value = '';
+        els.note.value = '';
+
+        els.modal.classList.add('hidden');
+        save();
+        updatePrices();
+
+        if (modalType === 'position') {
+          showToast(`Position ${sym} ajoutée`, 'success');
+        } else if (modalType === 'trade') {
+          showToast(`Trade ${sym} ajouté`, 'success');
+        } else if (modalType === 'retrait') {
+          showToast(`Retrait de ${dollar(amount)} ajouté`, 'success');
+        }
+      };
+    }
+
+    // === PROFIL CLIENT & CONFORMITÉ ===
+    const riskBadgeClass = (r) => {
+      switch (r) {
+        case 'prudent': return 'border-emerald-300 text-emerald-700 dark:border-emerald-700 dark:text-emerald-300';
+        case 'equilibre': return 'border-sky-300 text-sky-700 dark:border-sky-700 dark:text-sky-300';
+        case 'dynamique': return 'border-amber-300 text-amber-700 dark:border-amber-700 dark:text-amber-300';
+        case 'agressif': return 'border-rose-300 text-rose-700 dark:border-rose-700 dark:text-rose-300';
+        default: return 'border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300';
+      }
+    };
+
+    const updateConformiteClientCard = () => {
+      if (!els.cfClientName) return;
+      els.cfClientName.textContent = clientProfile.name || '-';
+      els.cfClientEmail.textContent = clientProfile.email || '-';
+      els.cfClientHorizon.textContent = translateHorizon(clientProfile.horizon);
+      els.cfClientGoal.textContent = clientProfile.goal || '-';
+
+      const riskText = translateRiskLabel(clientProfile.risk) || (riskProfile.level || '-');
+      els.cfClientRisk.textContent = riskText;
+      els.cfClientRisk.className =
+        'inline-flex items-center px-2 py-0.5 rounded-full text-xs border ' +
+        riskBadgeClass(clientProfile.risk);
+    };
+
+    const applyClientProfileToUI = () => {
+      if (els.clientName) els.clientName.value = clientProfile.name || '';
+      if (els.clientEmail) els.clientEmail.value = clientProfile.email || '';
+      if (els.clientHorizon) els.clientHorizon.value = clientProfile.horizon || '';
+      if (els.clientRisk) els.clientRisk.value = clientProfile.risk || '';
+      if (els.clientGoal) els.clientGoal.value = clientProfile.goal || '';
+      if (els.clientBaseCapital) {
+        const base = clientProfile.baseCapital && !isNaN(clientProfile.baseCapital)
+          ? clientProfile.baseCapital
+          : 36000;
+        els.clientBaseCapital.value = base;
+      }
+      updateConformiteClientCard();
+      refreshClientSelect();
+    };
+
+    const initClientProfileListeners = () => {
+      if (els.clientName) els.clientName.oninput = (e) => {
+        clientProfile.name = e.target.value;
+        save();
+        const meta = clientsMeta.find(c => c.id === currentClientId);
+        if (meta) {
+          meta.name = clientProfile.name || meta.name || 'Client';
+          localStorage.setItem('clientsMeta', JSON.stringify(clientsMeta));
+          refreshClientSelect();
+        }
+        updateConformiteClientCard();
+      };
+      if (els.clientEmail) els.clientEmail.oninput = (e) => { clientProfile.email = e.target.value; save(); updateConformiteClientCard(); };
+      if (els.clientHorizon) els.clientHorizon.onchange = (e) => { clientProfile.horizon = e.target.value; save(); updateConformiteClientCard(); };
+      if (els.clientRisk) els.clientRisk.onchange = (e) => { clientProfile.risk = e.target.value; save(); updateConformiteClientCard(); };
+      if (els.clientGoal) els.clientGoal.oninput = (e) => { clientProfile.goal = e.target.value; save(); updateConformiteClientCard(); };
+      if (els.clientBaseCapital) els.clientBaseCapital.oninput = (e) => {
+        const val = parseFloat(e.target.value);
+        clientProfile.baseCapital = !isNaN(val) ? val : 36000;
+        save();
+        render();
+      };
+    };
+
+    // Gestion clients
+    if (els.clientSelect) {
+      refreshClientSelect();
+      els.clientSelect.onchange = (e) => {
+        switchClient(e.target.value);
+      };
+    }
+
+    if (els.addClientBtn) {
+      els.addClientBtn.onclick = () => {
+        const id = 'client_' + Date.now();
+        const name = `Client ${clientsMeta.length + 1}`;
+        clientsMeta.push({ id, name });
+        localStorage.setItem('clientsMeta', JSON.stringify(clientsMeta));
+        currentClientId = id;
+        localStorage.setItem('currentClientId', id);
+        localStorage.setItem(storageKey('positions'), JSON.stringify([]));
+        localStorage.setItem(storageKey('trades'), JSON.stringify([]));
+        localStorage.setItem(storageKey('retraits'), JSON.stringify([]));
+        localStorage.setItem(storageKey('clientProfile'), JSON.stringify({
+          name: "",
+          email: "",
+          horizon: "",
+          risk: "",
+          goal: "",
+          baseCapital: 36000
+        }));
+        localStorage.setItem(storageKey('riskProfile'), JSON.stringify({
+          knowledge: "",
+          experience: "",
+          capacity: "",
+          objective: "",
+          score: 0,
+          level: "",
+          comment: ""
+        }));
+        loadClientData();
+        applyClientProfileToUI();
+        applyRiskProfileToUI();
+        render();
+        updatePrices();
+        refreshClientSelect();
+        showToast('Nouveau client créé', 'success');
+      };
+    }
+
+    // === RISK PROFILE ===
+    const applyRiskProfileToUI = () => {
+      if (els.riskKnowledge) els.riskKnowledge.value = riskProfile.knowledge || '';
+      if (els.riskExperience) els.riskExperience.value = riskProfile.experience || '';
+      if (els.riskCapacity) els.riskCapacity.value = riskProfile.capacity || '';
+      if (els.riskObjective) els.riskObjective.value = riskProfile.objective || '';
+
+      if (els.riskScoreBadge) els.riskScoreBadge.textContent = `Score : ${riskProfile.score || '-'}`;
+      if (els.riskLevel) els.riskLevel.textContent = riskProfile.level || '-';
+      if (els.riskComment) els.riskComment.textContent = riskProfile.comment || 'Renseignez le questionnaire ci-dessous puis cliquez sur "Calculer le profil".';
+
+      if (riskProfile.level) {
+        let mappedRisk = '';
+        if (riskProfile.level === 'Prudent') mappedRisk = 'prudent';
+        else if (riskProfile.level === 'Équilibré') mappedRisk = 'equilibre';
+        else if (riskProfile.level === 'Dynamique') mappedRisk = 'dynamique';
+        else if (riskProfile.level === 'Agressif') mappedRisk = 'agressif';
+
+        if (mappedRisk) {
+          clientProfile.risk = mappedRisk;
+          if (els.clientRisk) els.clientRisk.value = mappedRisk;
+          save();
+          updateConformiteClientCard();
+        }
+      }
+    };
+
+    const computeRiskScore = () => {
+      let score = 0;
+      const k = riskProfile.knowledge;
+      const e = riskProfile.experience;
+      const c = riskProfile.capacity;
+      const o = riskProfile.objective;
+
+      if (k === 'faible') score += 1;
+      else if (k === 'moyenne') score += 2;
+      else if (k === 'elevee') score += 3;
+
+      if (e === 'moins1') score += 1;
+      else if (e === '1a3') score += 2;
+      else if (e === 'plus3') score += 3;
+
+      if (c === 'faible') score += 1;
+      else if (c === 'moyenne') score += 2;
+      else if (c === 'elevee') score += 3;
+
+      if (o === 'capital') score += 1;
+      else if (o === 'equilibre') score += 2;
+      else if (o === 'performance') score += 3;
+
+      let level = '-';
+      let comment = '';
+
+      if (!k || !e || !c || !o) {
+        level = '-';
+        comment = "Veuillez compléter toutes les questions pour calculer le profil de risque.";
+      } else {
+        if (score <= 5) {
+          level = 'Prudent';
+          comment = "Profil prudent : priorité à la préservation du capital, exposition limitée aux actifs volatils.";
+        } else if (score <= 8) {
+          level = 'Équilibré';
+          comment = "Profil équilibré : compromis entre sécurité et performance, volatilité modérée.";
+        } else if (score <= 10) {
+          level = 'Dynamique';
+          comment = "Profil dynamique : acceptation d’une volatilité élevée pour rechercher plus de performance.";
+        } else {
+          level = 'Agressif';
+          comment = "Profil agressif : forte tolérance au risque et à la volatilité, forte orientation performance.";
+        }
+      }
+
+      riskProfile.score = score;
+      riskProfile.level = level;
+      riskProfile.comment = comment;
+
+      let mappedRisk = '';
+      if (level === 'Prudent') mappedRisk = 'prudent';
+      else if (level === 'Équilibré') mappedRisk = 'equilibre';
+      else if (level === 'Dynamique') mappedRisk = 'dynamique';
+      else if (level === 'Agressif') mappedRisk = 'agressif';
+
+      if (mappedRisk) {
+        clientProfile.risk = mappedRisk;
+        if (els.clientRisk) els.clientRisk.value = mappedRisk;
+      }
+
+      save();
+      applyRiskProfileToUI();
+
+      if (els.riskResult) {
+        els.riskResult.innerHTML = `
+          <div class="p-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/60">
+            <div class="text-xs mb-1">
+              <strong>Score global :</strong> ${score} / 12
+            </div>
+            <div class="text-xs">
+              <strong>Interprétation :</strong> ${comment}
+            </div>
+          </div>
+        `;
+      }
+      showToast('Profil de risque calculé', 'success');
+    };
+
+    const initRiskProfileListeners = () => {
+      if (els.riskKnowledge) els.riskKnowledge.onchange = (e) => { riskProfile.knowledge = e.target.value; save(); };
+      if (els.riskExperience) els.riskExperience.onchange = (e) => { riskProfile.experience = e.target.value; save(); };
+      if (els.riskCapacity) els.riskCapacity.onchange = (e) => { riskProfile.capacity = e.target.value; save(); };
+      if (els.riskObjective) els.riskObjective.onchange = (e) => { riskProfile.objective = e.target.value; save(); };
+      if (els.riskCalcBtn) els.riskCalcBtn.onclick = computeRiskScore;
+    };
+
+    // === PRICE UPDATE (mock ou CoinGecko) ===
+    const updatePrices = async () => {
+      try {
+        if (simulatePrices) {
+          updateMockPrices();
+          els.banner.innerHTML = `<i data-lucide="zap"></i> Mode simulation activé (prix mock)`;
+        } else {
+          await fetchRealPrices();
+          els.banner.innerHTML = `<i data-lucide="activity"></i> Prix en temps quasi-réel via CoinGecko (si dispo)`;
+        }
+        els.lastUpdated.textContent = `Dernière maj : ${new Date().toLocaleString()}`;
+        save();
+        render();
+        lucide.createIcons();
+      } catch (err) {
+        console.error(err);
+        els.banner.innerHTML = `<i data-lucide="alert-triangle"></i> Erreur API prix, retour en mode simulation.`;
+        updateMockPrices();
+        els.lastUpdated.textContent = `Dernière maj (mock) : ${new Date().toLocaleString()}`;
+        save();
+        render();
+        lucide.createIcons();
+        showToast('Erreur CoinGecko, bascule en mode simulation', 'error');
+      }
+    };
+
+    const applyRefreshInterval = () => {
+      if (priceUpdateIntervalId) clearInterval(priceUpdateIntervalId);
+      priceUpdateIntervalId = setInterval(updatePrices, refreshIntervalMs);
+    };
+
+    // === THEME SETTINGS ===
+    const syncThemeUI = () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      if (els.themeToggle) {
+        const icon = els.themeToggle.querySelector('i');
+        if (icon) icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+      }
+      if (els.settingsTheme) els.settingsTheme.checked = isDark;
+      lucide.createIcons();
+    };
+
+    syncThemeUI();
+
+    if (els.settingsTheme) {
+      els.settingsTheme.onchange = () => {
+        const wantDark = els.settingsTheme.checked;
+        document.documentElement.classList.toggle('dark', wantDark);
+        localStorage.setItem('theme', wantDark ? 'dark' : 'light');
+        syncThemeUI();
+        showToast(`Mode ${wantDark ? 'sombre' : 'clair'} activé`, 'info');
+      };
+    }
+
+    if (els.themeToggle) {
+      els.themeToggle.onclick = () => {
+        const isDarkNow = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('theme', isDarkNow ? 'dark' : 'light');
+        syncThemeUI();
+        showToast(`Mode ${isDarkNow ? 'sombre' : 'clair'} activé`, 'info');
+      };
+    }
+
+    // Refresh interval
+    if (els.settingsRefresh) {
+      const options = Array.from(els.settingsRefresh.options).map(o => parseInt(o.value));
+      if (!options.includes(refreshIntervalMs)) refreshIntervalMs = 10000;
+      els.settingsRefresh.value = String(refreshIntervalMs);
+      els.settingsRefresh.onchange = () => {
+        refreshIntervalMs = parseInt(els.settingsRefresh.value) || 10000;
+        localStorage.setItem('refreshIntervalMs', refreshIntervalMs);
+        applyRefreshInterval();
+        showToast(`Rafraîchissement : ${refreshIntervalMs / 1000}s`, 'info');
+      };
+    }
+
+    // Simulate prices
+    if (els.settingsSimulate) {
+      els.settingsSimulate.checked = simulatePrices;
+      els.settingsSimulate.onchange = () => {
+        simulatePrices = els.settingsSimulate.checked;
+        localStorage.setItem('simulatePrices', JSON.stringify(simulatePrices));
+        updatePrices();
+        showToast(simulatePrices ? 'Mode simulation activé' : 'Mode prix réel (CoinGecko)', 'info');
+      };
+    }
+
+    // Fiscal defaults
+    const applyFiscalDefaultsToUI = () => {
+      if (els.settingsDefaultRegimeBareme && els.settingsDefaultRegimePFU) {
+        els.settingsDefaultRegimeBareme.checked = defaultRegime === 'bareme';
+        els.settingsDefaultRegimePFU.checked = defaultRegime === 'pfu';
+      }
+      if (els.settingsDefaultAbatt) {
+        els.settingsDefaultAbatt.checked = defaultAbattement;
+      }
+      document.querySelectorAll('input[name="regime-fiscal"]').forEach(inp => {
+        inp.checked = (inp.value === defaultRegime);
+      });
+      els.abattement.checked = defaultAbattement;
+    };
+
+    const updateFiscalDefaults = () => {
+      defaultRegime = els.settingsDefaultRegimePFU?.checked ? 'pfu' : 'bareme';
+      defaultAbattement = !!els.settingsDefaultAbatt?.checked;
+      localStorage.setItem('defaultRegime', defaultRegime);
+      localStorage.setItem('defaultAbattement', JSON.stringify(defaultAbattement));
+      applyFiscalDefaultsToUI();
+      showToast('Préréglages fiscaux mis à jour', 'info');
+    };
+
+    if (els.settingsDefaultRegimeBareme && els.settingsDefaultRegimePFU && els.settingsDefaultAbatt) {
+      els.settingsDefaultRegimeBareme.onchange = updateFiscalDefaults;
+      els.settingsDefaultRegimePFU.onchange = updateFiscalDefaults;
+      els.settingsDefaultAbatt.onchange = updateFiscalDefaults;
+      applyFiscalDefaultsToUI();
+    }
+
+    // Export / Reset data
+    if (els.btnResetData) {
+      els.btnResetData.onclick = () => {
+        if (confirm('Réinitialiser toutes les données du dashboard (tous les clients, paramètres, etc.) ?')) {
+          localStorage.clear();
+          showToast('Dashboard réinitialisé', 'info');
+          location.reload();
+        }
+      };
+    }
+
+    if (els.btnExportData) {
+      els.btnExportData.onclick = () => {
+        const data = {
+          positions,
+          trades,
+          retraits,
+          clientProfile,
+          riskProfile,
+          clientId: currentClientId,
+          settings: {
+            refreshIntervalMs,
+            simulatePrices,
+            defaultRegime,
+            defaultAbattement,
+            theme: localStorage.getItem('theme') || (document.documentElement.classList.contains('dark') ? 'dark' : 'light')
+          }
+        };
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `valoris_dashboard_${currentClientId}_${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Export JSON téléchargé', 'success');
+      };
+    }
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('bg-zinc-100', 'dark:bg-zinc-800', 'font-medium'));
+        btn.classList.add('bg-zinc-100', 'dark:bg-zinc-800', 'font-medium');
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      };
+    });
+
+    if (els.refreshBtn) els.refreshBtn.onclick = () => { updatePrices(); showToast('Prix mis à jour', 'info'); };
+
+// === FICHE CLIENT MODAL ===
+let clientComments = JSON.parse(localStorage.getItem('clientComments') || '{}');
+
+const openClientSheet = () => {
+  const base = clientProfile.baseCapital || 0;
+  const sumTrades = trades.reduce((s,t)=>s+(t.plUSD||0),0);
+  const sumRetraits = retraits.reduce((s,r)=>s+r.amountUSD,0);
+  const perf = base > 0 ? ((sumTrades - sumRetraits) / base) * 100 : 0;
+
+  document.getElementById('cs-name').textContent =
+    clientProfile.name || clientsMeta.find(c=>c.id===currentClientId)?.name;
+
+  document.getElementById('cs-meta').textContent =
+    `Client ID : ${currentClientId}`;
+
+  document.getElementById('cs-capital').textContent = dollar(base);
+  document.getElementById('cs-perf').textContent = pct(perf);
+  document.getElementById('cs-risk').textContent =
+    translateRiskLabel(clientProfile.risk) || riskProfile.level || '-';
+
+  // Allocation
+  const total = positions.reduce((s,p)=>s+p.amountUSD,0);
+  document.getElementById('cs-allocation').innerHTML =
+    positions.map(p=>{
+      const pctAlloc = total>0 ? ((p.amountUSD/total)*100).toFixed(1) : 0;
+      return `<span class="px-2 py-1 rounded-full border text-xs">
+        ${p.sym} ${pctAlloc}%
+      </span>`;
+    }).join('');
+
+  // Commentaire
+  document.getElementById('cs-comment').value =
+    clientComments[currentClientId] || '';
+
+  const modal = document.getElementById('client-sheet-modal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  lucide.createIcons();
+};
+
+const closeClientSheet = () => {
+  document.getElementById('client-sheet-modal').classList.add('hidden');
+};
+
+const saveClientComment = () => {
+  clientComments[currentClientId] =
+    document.getElementById('cs-comment').value;
+  localStorage.setItem('clientComments', JSON.stringify(clientComments));
+  showToast('Commentaire client enregistré', 'success');
+};
+
+// === COURBE PERFORMANCE DASHBOARD ===
+const renderDashboardChart = () => {
+  const svg = document.getElementById('dashboard-chart');
+  if (!svg) return;
+
+  const base = Number(clientProfile.baseCapital) || 0;
+  let current = base;
+
+  // Historique unifié
+  const events = [];
+
+  trades.forEach(t => {
+    const pl = Number(t.plUSD);
+    const d = new Date(t.date);
+    if (!isNaN(pl) && !isNaN(d)) {
+      events.push({ date: d, delta: pl });
+    }
+  });
+
+  retraits.forEach(r => {
+    const amt = Number(r.amountUSD);
+    const d = new Date(r.date);
+    if (!isNaN(amt) && !isNaN(d)) {
+      events.push({ date: d, delta: -amt });
+    }
+  });
+
+  // Toujours au moins 2 points
+  if (events.length === 0) {
+    events.push({ date: new Date(), delta: 0 });
+  }
+
+  // Tri chronologique
+  events.sort((a, b) => a.date - b.date);
+
+  const values = [base];
+  events.forEach(e => {
+    current += e.delta;
+    values.push(current);
+  });
+
+  // Sécurité ultime
+  if (values.some(v => isNaN(v))) {
+    svg.innerHTML = '';
+    return;
+  }
+
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = max - min || 1;
+
+  const points = values.map((v, i) => {
+    const x = (i / (values.length - 1)) * 600;
+    const y = 180 - ((v - min) / range) * 160;
+    return `${x},${y}`;
+  }).join(' ');
+
+  svg.innerHTML = `
+    <polyline
+      fill="none"
+      stroke="#10b981"
+      stroke-width="3"
+      points="${points}" />
+    <line x1="0" y1="180" x2="600" y2="180"
+          stroke="#71717a" stroke-opacity="0.3"/>
+  `;
+};
+
+    // INIT
+    renderDashboardChart();
+    lucide.createIcons();
+    loadClientData();
+loadStakings();
+renderStaking();
+    applyClientProfileToUI();
+    initClientProfileListeners();
+    initRiskProfileListeners();
+    render();
+    updatePrices();
+    applyRefreshInterval();
+
+ </script>
+<!-- MODAL FICHE CLIENT -->
+<div id="client-sheet-modal"
+     class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+  <div class="bg-white dark:bg-zinc-900 rounded-2xl p-6 w-full max-w-3xl shadow-xl overflow-y-auto max-h-[90vh]">
+
+    <div class="flex justify-between items-center mb-4">
+      <div>
+        <h3 id="cs-name" class="text-xl font-bold">Client</h3>
+        <p id="cs-meta" class="text-sm text-zinc-500"></p>
+      </div>
+      <button onclick="closeClientSheet()"
+              class="p-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <!-- KPI -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div class="p-4 rounded-xl border">
+        <div class="text-xs text-zinc-500">Capital</div>
+        <div id="cs-capital" class="text-lg font-bold"></div>
+      </div>
+      <div class="p-4 rounded-xl border">
+        <div class="text-xs text-zinc-500">Performance</div>
+        <div id="cs-perf" class="text-lg font-bold"></div>
+      </div>
+      <div class="p-4 rounded-xl border">
+        <div class="text-xs text-zinc-500">Profil risque</div>
+        <div id="cs-risk" class="text-lg font-bold"></div>
+      </div>
+      <div class="p-4 rounded-xl border">
+        <div class="text-xs text-zinc-500">Drawdown</div>
+        <div class="text-lg font-bold">—</div>
+      </div>
+    </div>
+
+    <!-- ALLOCATION -->
+    <div class="mb-6">
+      <h4 class="text-sm font-semibold mb-2">Allocation actuelle</h4>
+      <div id="cs-allocation" class="flex flex-wrap gap-2 text-sm"></div>
+    </div>
+
+    <!-- COMMENTAIRE -->
+    <div>
+      <h4 class="text-sm font-semibold mb-2">Commentaire de gestion</h4>
+      <textarea id="cs-comment"
+        rows="3"
+        class="w-full px-3 py-2 rounded-xl border bg-transparent text-sm"
+        placeholder="Analyse, décisions, contexte marché..."></textarea>
+      <button onclick="saveClientComment()"
+              class="mt-2 px-4 py-2 rounded-xl bg-zinc-900 text-white text-sm">
+        Enregistrer
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let stakings = [];
+let editingIndex = null;
+
+const loadStakings = () => {
+  stakings = JSON.parse(localStorage.getItem(storageKey("stakings"))) || [];
+};
+
+const saveStakings = () => {
+  localStorage.setItem(storageKey("stakings"), JSON.stringify(stakings));
+};
+
+
+function openStakingModal(index = null) {
+  editingIndex = index;
+  stakingModal.classList.remove("hidden");
+
+  if (index !== null) {
+    const s = stakings[index];
+    tokenInput.value = s.token;
+    platformInput.value = s.platform;
+    amountInput.value = s.amount;
+    apyInput.value = s.apy;
+    durationInput.value = s.duration;
+    statusInput.value = s.active;
+    stakingModalTitle.textContent = "Modifier le staking";
+  } else {
+    tokenInput.value = "";
+    platformInput.value = "";
+    amountInput.value = "";
+    apyInput.value = "";
+    durationInput.value = "";
+    statusInput.value = "true";
+    stakingModalTitle.textContent = "Ajouter un staking";
+  }
+}
+
+function closeStakingModal() {
+  stakingModal.classList.add("hidden");
+}
+
+function saveStaking() {
+ const data = {
+  token: tokenInput.value,
+  platform: platformInput.value,
+  amount: Number(amountInput.value),
+  apy: Number(apyInput.value),
+  duration: durationInput.value,
+  active: statusInput.value === "true",
+  startDate: startDateInput.value,
+  unlockDate: unlockDateInput.value
+};
+
+  if (editingIndex !== null) {
+    stakings[editingIndex] = data;
+  } else {
+    stakings.push(data);
+  }
+
+saveStakings();
+  renderStaking();
+  closeStakingModal();
+}
+
+function deleteStaking(index) {
+  if (!confirm("Supprimer ce staking ?")) return;
+  stakings.splice(index, 1);
+saveStakings();
+  renderStaking();
+}
+
+function renderStaking() {
+const today = new Date();
+  const table = document.getElementById("stakingTable");
+  if (!table) return;
+
+  let total = 0, annual = 0, activeCount = 0;
+  table.innerHTML = "";
+
+  stakings.forEach((s, i) => {
+ const start = s.startDate ? new Date(s.startDate) : today;
+const unlock = s.unlockDate ? new Date(s.unlockDate) : null;
+
+// Jours écoulés
+const daysElapsed = Math.max(
+  0,
+  (today - start) / (1000 * 60 * 60 * 24)
+);
+
+// Gain déjà généré
+const gain = (s.amount * (s.apy / 100)) * (daysElapsed / 365);
+
+// Jours restants avant unlock
+const daysRemaining = unlock
+  ? Math.ceil((unlock - today) / (1000 * 60 * 60 * 24))
+  : null;
+
+    total += s.amount;
+    annual += gain;
+    if (s.active) activeCount++;
+
+    table.innerHTML += `
+      <tr class="border-t border-zinc-200 dark:border-zinc-800">
+        <td class="px-4 py-3">${s.token}</td>
+        <td class="px-4 py-3">${s.platform}</td>
+        <td class="px-4 py-3 text-right">${s.amount.toLocaleString()} €</td>
+        <td class="px-4 py-3 text-right">${s.apy} %</td>
+        <td class="px-4 py-3 text-right text-green-500">${gain.toFixed(2)} €</td>
+<td class="px-4 py-3">
+  <div class="text-sm">
+    <div>Début : ${s.startDate || "-"}</div>
+    <div class="text-xs text-zinc-500">
+      ${
+        daysRemaining === null
+          ? "-"
+          : daysRemaining > 0
+            ? `Unlock dans ${daysRemaining} j`
+            : "🔓 Disponible"
+      }
+    </div>
+  </div>
+</td>
+
+        <td class="px-4 py-3">${s.active ? "🟢 Actif" : "🔴 Terminé"}</td>
+        <td class="px-4 py-3 text-right">
+          <button onclick="openStakingModal(${i})">✏️</button>
+          <button onclick="deleteStaking(${i})">🗑</button>
+        </td>
+      </tr>
+    `;
+  });
+
+  stakingTotal.textContent = total.toLocaleString() + " €";
+  stakingAnnual.textContent = annual.toFixed(2) + " €";
+  stakingMonthly.textContent = (annual / 12).toFixed(2) + " €";
+  stakingActive.textContent = activeCount;
+}
+
+renderStaking();
+</script>
+
+
+<div id="stakingModal"
+     class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+
+  <div class="bg-white dark:bg-zinc-900 rounded-2xl p-6 w-full max-w-lg">
+    <h3 id="stakingModalTitle" class="text-lg font-semibold mb-4">
+      Ajouter un staking
+    </h3>
+
+    <div class="grid grid-cols-2 gap-4">
+      <input id="tokenInput" placeholder="Token" class="input">
+      <input id="platformInput" placeholder="Plateforme" class="input">
+      <input id="amountInput" type="number" placeholder="Montant (€)" class="input">
+      <input id="apyInput" type="number" step="0.01" placeholder="APY %" class="input">
+      <input id="durationInput" placeholder="Durée" class="input">
+<input id="startDateInput" type="date" class="input">
+<input id="unlockDateInput" type="date" class="input">
+
+      <select id="statusInput" class="input">
+        <option value="true">Actif</option>
+        <option value="false">Terminé</option>
+      </select>
+    </div>
+
+    <div class="flex justify-end gap-3 mt-6">
+      <button onclick="closeStakingModal()"
+              class="px-4 py-2 rounded-xl bg-zinc-200 dark:bg-zinc-800">
+        Annuler
+      </button>
+      <button onclick="saveStaking()"
+              class="px-4 py-2 rounded-xl bg-black text-white">
+        Enregistrer
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+.input {
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid #ccc;
+  background: transparent;
+}
+.dark .input {
+  border-color: #333;
+}
+</style>
+
+</body>
+
+</body>
+</html>
